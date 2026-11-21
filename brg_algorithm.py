@@ -195,7 +195,7 @@ def block_cut_tree(ll):
 
 
 def two_edge_components(adj, bridges):
-    """Komponenten ohne die Brücken (zweifach kantenzusammenhängende Komponenten). Gibt (Etikett je Knoten, Zahl) zurück."""
+    """Komponenten ohne die Brücken (zweifach kantenzusammenhängende Komponenten). Gibt (Label je Knoten, Zahl) zurück."""
     bset = set(bridges)
     n = len(adj)
     label = [-1] * n
