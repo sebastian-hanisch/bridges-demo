@@ -91,7 +91,7 @@ with st.expander("So funktioniert Low-Link", expanded=True):
 2. **low:** für jeden Knoten die kleinste Entdeckungszeit, die man von seinem Teilbaum aus über *höchstens eine* Rückwärtskante erreicht. Ein Knoten ohne Umweg nach oben hat low = disc.
 3. **Brücke:** eine Baumkante (p, u) ist genau dann eine Brücke, wenn **low[u] > disc[p]**: der Teilbaum unter u kommt auch über Rückwärtskanten nicht an p vorbei.
 4. **Artikulationspunkt:** ein Knoten p (nicht die Wurzel) ist es, wenn ein Kind u **low[u] ≥ disc[p]** hat - der Teilbaum unter u hängt nur an p. Die Wurzel ist es, wenn sie mindestens zwei Kinder hat.
-5. **Blöcke:** die Straßen zwischen zwei Artikulationspunkten, in denen je zwei auf einem gemeinsamen Kreis liegen (zweifach zusammenhängend). Eine Brücke ist ein Block aus einer einzigen Straße.
+5. **Blöcke:** die größtmöglichen Gruppen von Straßen, in denen je zwei auf einem gemeinsamen Kreis liegen (zweifach zusammenhängend). Eine Brücke ist ein Block aus einer einzigen Straße. Zwei Blöcke teilen höchstens eine Kreuzung, und diese ist dann ein Artikulationspunkt.
         """
     )
 
@@ -203,12 +203,12 @@ elif step == 2:
         for tab, nt in zip(tabs, C.NETTYPES):
             with tab:
                 st.plotly_chart(build_crit_sweep(rows_c, nt), width="stretch", key=f"s2_crit_{nt}")
-        st.caption(f"Median über 5 feste Instanzen mit {C.CRIT_SIDE} × {C.CRIT_SIDE} Knoten; Anteile an der größten Komponente. Beide Anteile steigen mit dem Sperranteil; jenseits der Schwelle ist die größte Komponente nur noch ein kleiner Baum (jede Straße eine Brücke).")
+        st.caption(f"Median über 5 feste Instanzen mit {C.CRIT_SIDE} × {C.CRIT_SIDE} Knoten; Anteile an der größten Komponente. Im Raster steigen beide Anteile bis 50 % gesperrt; darüber schrumpft die größte Komponente (Raster bei 60 %: 10 % der Knoten, 67 % ihrer Straßen Brücken), ab 75 % gesperrt sind bei beiden Netztypen im Median alle ihre Straßen Brücken.")
     if st.button("Brückenanteil im Zufallsgraph über die Dichte berechnen", key="dens_start"):
         ss["dens_done"] = True
     if ss.get("dens_done"):
         st.plotly_chart(build_density(_density()), width="stretch", key="s2_density")
-        st.caption(f"Zufallsgraph mit {C.DENSITY_N} Knoten und dem angegebenen Verhältnis Straßen zu Knoten (Median über 5 feste Zufallsgraphen). Ab etwa 2 Straßen je Knoten gibt es kaum noch Brücken (bei 3.0: keine).")
+        st.caption(f"Zufallsgraph mit {C.DENSITY_N} Knoten und dem angegebenen Verhältnis Straßen zu Knoten (Median über 5 feste Zufallsgraphen). Der Anteil zählt hier alle Straßen des Graphen. Ab 2 Straßen je Knoten sind im Median höchstens 4,2 % der Straßen Brücken (bei 3,0: 1 von 432).")
 elif step == 3:
     if not a.ranking:
         st.info("Dieses Netz hat weder Brücken noch Artikulationspunkte: kein einzelner Ausfall trennt etwas.")
@@ -254,7 +254,8 @@ else:
     v1, v2, v3 = st.columns(3)
     v1.metric("Fehlende Straßen (Kern)", need, delta="ceil(Blätter / 2)", delta_color="off")
     v2.metric("Brücken (Kern)", a.lc_bridges, delta="zu beseitigen", delta_color="off")
-    v3.metric("Fehlende Straßen (alle)", a.augmentation, delta="Summe je Komponente", delta_color="off")
+    v3.metric("Fehlende Straßen (alle)", a.augmentation, delta="Summe je Komponente", delta_color="off",
+              help="Summe über alle Komponenten, wenn neue Straßen nur innerhalb einer Komponente liegen; dürfen sie auch Komponenten verbinden, reichen mitunter weniger. Eine Komponente aus nur einer Straße zählt 1: dort ginge es nur mit einer zweiten, parallelen Straße.")
     if a.lc_bridges:
         st.plotly_chart(build_leaves_map(inst, ll, adj, a.leaf_nodes), width="stretch", key="s4_leaves")
         st.caption("Rot: Brücken. Orange: Blattkomponenten des Brückenbaums (Teile, die nur über eine einzige Brücke am Rest hängen). Je zwei davon lassen sich mit einer neuen Straße zu einem Ring schließen: "
@@ -266,7 +267,7 @@ else:
             ss["aug_done"] = ss.get("aug_done", set()) | {settings.nettype}
         if settings.nettype in ss.get("aug_done", set()):
             st.plotly_chart(build_augmentation(_augmentation(settings.nettype)), width="stretch", key="s4_aug")
-            st.caption(f"Median über 5 feste Instanzen mit {C.CRIT_SIDE} × {C.CRIT_SIDE} Knoten ({C.NETTYPE_LABELS[settings.nettype]}): es fehlen ein Viertel bis die Hälfte so viele Straßen, wie es Brücken gibt.")
+            st.caption(f"Median über 5 feste Instanzen mit {C.CRIT_SIDE} × {C.CRIT_SIDE} Knoten ({C.NETTYPE_LABELS[settings.nettype]}): bei 10 bis 50 % gesperrt fehlen rund ein Viertel bis die Hälfte so viele Straßen, wie es Brücken gibt.")
 
 st.markdown("---")
 
@@ -288,7 +289,7 @@ st.markdown(
 | **Ein Ausfall betrifft ein einzelnes Element** | Brücken und Artikulationspunkte sind die Antwort für *einen* Ausfall. Fallen zwei Straßen zugleich aus, können Paare von Straßen kritisch sein, die einzeln harmlos sind (Schnitte der Größe 2); das ist Zusammenhangs- und Flussrechnung. | Netzwerkfluss-Linie (Gomory-Hu, Menger) |
 | **Alle Ausfälle sind gleich schlimm** | Die Zahl der kritischen Elemente sagt nichts über den Schaden: nahe der Schwelle (Raster bei 40 bis 50 % gesperrt) tragen die schlimmsten 10 % rund 60 % des Gesamtschadens, weiter davon entfernt (Raster bei 20 bis 30 %, Zufallsgraph) nur ein Fünftel bis ein Drittel. | Zentralität und Robustheit (Folgestücke) |
 | **Zufällige Sperren** | Die Sperren sind gleichverteilt zufällig; echte Ausfälle sind gehäuft (Hochwasser, Streik) und gezielt. | Robustheit und Kaskaden (Folgestücke) |
-| **Die Verstärkung ist konstruiert** | Hier wird nur die kleinste Zahl fehlender Straßen ceil(Blätter / 2) gezählt; welche Paare man verbinden muss und ob diese Straßen gebaut werden können, ist eine eigene Aufgabe (und sie ignoriert Kosten und Geländemöglichkeiten). | Netzwerkdesign, Steiner-Bäume |
+| **Die gezählten Straßen lassen sich auch bauen** | Hier wird nur die kleinste Zahl fehlender Straßen ceil(Blätter / 2) gezählt; welche Paare man verbinden muss und ob diese Straßen gebaut werden können, ist eine eigene Aufgabe (und sie ignoriert Kosten und Geländemöglichkeiten). | Netzwerkdesign, Steiner-Bäume |
 | **Elementarschritte zeigen den Aufwand** | Sie zählen Knoten- und Kantenbesuche, keine Rechenzeit. | - |
 | **Ungerichtet, synthetische Netze** | Ein gestörtes Raster und ein Zufallsgraph, keine echten Straßennetze, keine Einbahnstraßen. | Starke Zusammenhangskomponenten (Folgestück) |
 """

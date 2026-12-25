@@ -36,7 +36,7 @@ def test_help_textbook_and_standard():
     _has("Brückenstadt (Lehrbuch)", "11 Kreuzungen", "13 Straßen", "4 Brücken", "5 Artikulationspunkte")
     a = ev.analyse(_settings("Standardfall (Voreinstellung)"))
     assert (a.n, a.m, a.c, len(a.ll.bridges), len(a.ll.articulation), a.lc_bridges, a.lc_edges, round(a.bridge_share * 1000), a.largest_block_edges, len(a.ll.blocks)) == (144, 185, 4, 21, 17, 20, 184, 109, 164, 22)
-    _has("Standardfall (Voreinstellung)", "185 Straßen, 4 Komponenten", "21 Brücken", "17 Artikulationspunkte", "184 Straßen", "20 Brücken (10.9 %)", "164 Straßen", "22 Blöcke")
+    _has("Standardfall (Voreinstellung)", "185 Straßen, 4 Komponenten", "21 Brücken", "17 Artikulationspunkte", "184 Straßen", "20 Brücken (10,9 %)", "164 Straßen", "22 Blöcke")
 
 
 def test_help_low_and_threshold_presets():
@@ -46,7 +46,7 @@ def test_help_low_and_threshold_presets():
     a = ev.analyse(_settings("Nahe der Schwelle"))
     top_key, top_val = a.ranking[0]
     assert (a.largest, a.lc_bridges, a.lc_edges, round(a.bridge_share * 1000), a.lc_artic, round(a.artic_share * 1000), top_key, top_val, a.aug_lc) == (237, 153, 260, 588, 132, 557, ("cut", 151), 18378, 27)
-    _has("Nahe der Schwelle", "237 Knoten", "58.8 %", "153 von 260", "55.7 %", "132 Kreuzungen", "Kreuzung 151", "18378", "27 neuen Straßen")
+    _has("Nahe der Schwelle", "237 Knoten", "58,8 %", "153 von 260", "55,7 %", "132 Kreuzungen", "Kreuzung 151", "18378", "27 neuen Straßen")
 
 
 def test_help_random_presets():
@@ -54,10 +54,10 @@ def test_help_random_presets():
     deg = [len(x) for x in a.adj]
     pend = sum(1 for u, v in a.ll.bridges if deg[u] == 1 or deg[v] == 1)
     assert (a.n, a.m, len(a.ll.bridges), pend, len(a.ll.articulation), round(a.bridge_share * 1000), a.largest_block_edges) == (144, 264, 19, 16, 17, 72, 245)
-    _has("Zufallsgraph, dicht", "144 Knoten und 264 Straßen", "19 Brücken (7.2 %)", "16 Stichstraßen", "17 Artikulationspunkte", "245 von 264")
+    _has("Zufallsgraph, dicht", "144 Knoten und 264 Straßen", "19 Brücken (7,2 %)", "16 Stichstraßen", "17 Artikulationspunkte", "245 von 264")
     a = ev.analyse(_settings("Zufallsgraph, dünn"))
     assert (a.m, a.c, a.largest, a.lc_bridges, a.lc_edges, round(a.bridge_share * 1000), a.augmentation) == (132, 31, 105, 47, 123, 382, 20)
-    _has("Zufallsgraph, dünn", "132 Straßen", "31 Komponenten", "105 Knoten", "38.2 %", "47 von 123", "20 neue Straßen")
+    _has("Zufallsgraph, dünn", "132 Straßen", "31 Komponenten", "105 Knoten", "38,2 %", "47 von 123", "20 neue Straßen")
 
 
 def test_help_skew_cost_and_augmentation_presets():
