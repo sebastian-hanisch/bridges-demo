@@ -79,6 +79,17 @@ Der naive Weg: jede Straße und jede Kreuzung entfernen und nachzählen, ob das 
 und eine Zahl je Knoten. Gemessen wird, was das spart, wie viele Elemente kritisch sind, wie ungleich der Schaden eines Ausfalls verteilt ist und wie viele Straßen man mindestens bauen muss, damit keine Brücke mehr bleibt.
 """
 )
+
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/netzbruecken-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Fällt eine Straße aus, gibt es meist einen Umweg. Bei manchen Straßen gibt es keinen: Dann sind Teile des Netzes voneinander getrennt. So eine Straße heißt **Brücke**. Man könnte jede Straße einzeln sperren und nachsehen. Es genügt aber ein einziger Rundgang, der immer zuerst in Neues geht und jede Kreuzung beim ersten Besuch nummeriert. Für jede Kreuzung merkt man sich, wie weit zurück man von dahinter auf einem anderen Weg kommt. Reicht das nicht an der Straße vorbei, ist sie eine Brücke. Die Demo zeigt das Schritt für Schritt, misst, wie viele Straßen auf erfundenen Netzen kritisch sind und wie schlimm ihr Ausfall ist, und zählt, wie viele neue Straßen fehlen.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/netzbruecken-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
 st.caption(
     "Kind der BFS-und-DFS-Demo (zweites Stück der Graphen-und-Netzwerke-Reihe); Folgestücke: Euler-Touren (brauchen Brücken), Zentralität, Robustheit, Kaskaden, kritische Knoten härten, Bandbreite. "
     "Die MST-Sensitivität (Spannbaum-Reihe) misst Brücken nur am Spannbaum; hier sind es die des Netzes selbst."
@@ -298,6 +309,23 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/netzbruecken-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben ist ein Netz aus Kreuzungen und Straßen, gesucht sind alle Straßen und Kreuzungen, deren Ausfall einen Teil vom Rest trennt.
+
+| Symbol | Bedeutung |
+|---|---|
+| $d(v)$ | Nummer, unter der die Tiefensuche die Kreuzung v entdeckt |
+| $\mathrm{low}(v)$ | kleinste Nummer, die man aus dem Teilbaum unter v mit höchstens einer Rückwärtskante erreicht |
+| $(p,u)$ | Straße vom Elternknoten p zum neu entdeckten Knoten u |
+| $S$, $a$ | Größe der Komponente und des Teilbaums hinter einer Brücke |
+| $L$ | Zahl der Enden (Blätter) im Baum, den die Brücken bilden |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/netzbruecken-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Graph.** $G=(V,E)$ ungerichtet, $n=|V|$, $m=|E|$. Eine **Brücke** ist eine Kante $e$ mit $c(G-e)>c(G)$ (Komponentenzahl wächst), ein **Artikulationspunkt** ein Knoten $v$, bei dessen Entfernen die Komponente von $v$ in mehr als
